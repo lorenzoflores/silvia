@@ -1,0 +1,46 @@
+  ---
+- name: Preparar el puesto de trabajo de Ana (M: Salud Digital)
+  hosts: puesto_trabajo_ana
+  vars:
+    proyecto: "M: Salud Digital"
+    java_version: "23"
+    jdk_url: "https://api.adoptium.net/v3/binary/latest/{{ java_version }}/ga/windows/x64/jdk/hotspot/normal/eclipse"
+    jdk_dir: 'C:\Program Files\Java\jdk-23'
+  tasks:
+    - name: Descargar Temurin JDK {{ java_version }}
+      win_get_url:
+        url: "{{ jdk_url }}"
+        dest: 'C:\Windows\Temp\temurin-jdk23.zip'
+
+    - name: Instalar Temurin JDK {{ java_version }}
+      win_unzip:
+        src: 'C:\Windows\Temp\temurin-jdk23.zip'
+        dest: 'C:\Program Files\Java'
+        delete_archive: yes
+
+    - name: Renombrar la carpeta del JDK a jdk-{{ java_version }}
+      win_shell: |
+        $dir = Get-ChildItem -Directory 'C:\Program Files\Java' | Where-Object { $_.Name -like 'jdk-{{ java_version }}*' } | Select-Object -First 1
+        if ($dir -and $dir.Name -ne 'jdk-{{ java_version }}') { Rename-Item -Path $dir.FullName -NewName 'jdk-{{ java_version }}' }
+
+    - name: Configurar JAVA_HOME
+      win_environment:
+        name: JAVA_HOME
+        value: "{{ jdk_dir }}"
+        level: machine
+        state: present
+
+    - name: Instalar VS Code
+      win_chocolatey:
+        name: vscode
+        state: present
+
+    - name: Instalar Maven (gestor de proyecto)
+      win_chocolatey:
+        name: maven
+        state: present
+
+    - name: Instalar visor de PostgreSQL
+      win_chocolatey:
+        name: pgadmin4
+        state: present

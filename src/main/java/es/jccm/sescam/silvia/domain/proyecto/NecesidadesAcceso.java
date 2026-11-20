@@ -1,0 +1,18 @@
+package es.jccm.sescam.silvia.domain.proyecto;
+
+import java.util.List;
+
+public class NecesidadesAcceso {
+    private List<String> accesos;            // VPN, LDAP, OpenShift, GitLab
+    private List<String> gruposFuncionales;  // grupos que dan esos accesos (SMAX)
+
+    public NecesidadesAcceso(List<String> accesos, List<String> gruposFuncionales) {
+        this.accesos = accesos;
+        this.gruposFuncionales = gruposFuncionales;
+    }
+
+    public List<String> getAccesos() { return accesos; }
+    public void setAccesos(List<String> accesos) { this.accesos = accesos; }
+    public List<String> getGruposFuncionales() { return gruposFuncionales; }
+    public void setGruposFuncionales(List<String> gruposFuncionales) { this.gruposFuncionales = gruposFuncionales; }
+}
