@@ -8,7 +8,7 @@ import java.util.Optional;
 /**
  * Puerto de salida para la persistencia de personas.
  */
-public interface PersonaRepository {
+public interface PersonaRepository extends CrudRepository<Persona> {
 
     Persona save(Persona persona);
 

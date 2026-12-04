@@ -1,0 +1,1319 @@
+openapi: 3.0.3
+info:
+  title: Silvia API
+  version: 1.0.0
+  description: API REST que expone el CRUD completo de los objetos de dominio de Silvia.
+servers:
+- url: http://localhost:8080
+tags:
+- name: Empresas
+- name: Puestos de trabajo
+- name: Frameworks instalados
+- name: Personas
+- name: Accesos al sistema
+- name: Asignaciones a proyectos
+- name: Proyectos
+- name: Conocimientos de negocio
+- name: Conocimientos técnicos
+- name: Necesidades de acceso
+- name: Necesidades de herramientas
+paths:
+  /api/empresas:
+    post:
+      tags:
+      - Empresas
+      summary: Crear una empresa
+      operationId: crearEmpresa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Empresa'
+      responses:
+        '201':
+          $ref: '#/components/responses/Created'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      tags:
+      - Empresas
+      summary: Listar las empresas
+      operationId: listarEmpresas
+      responses:
+        '200':
+          description: Lista de las empresas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Empresa'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/empresas/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Empresas
+      summary: Obtener una empresa por identificador
+      operationId: leerEmpresa
+      responses:
+        '200':
+          description: Recurso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Empresa'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+      - Empresas
+      summary: Actualizar una empresa
+      operationId: actualizarEmpresa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Empresa'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - Empresas
+      summary: Eliminar una empresa
+      operationId: eliminarEmpresa
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/empresas/{id}/exists:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Empresas
+      summary: Comprobar si existe una empresa
+      operationId: existeEmpresa
+      responses:
+        '200':
+          description: Resultado de la comprobación
+          content:
+            application/json:
+              schema:
+                type: boolean
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/puestos-trabajo:
+    post:
+      tags:
+      - Puestos de trabajo
+      summary: Crear un puesto de trabajo
+      operationId: crearPuestoTrabajo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PuestoTrabajo'
+      responses:
+        '201':
+          $ref: '#/components/responses/Created'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      tags:
+      - Puestos de trabajo
+      summary: Listar los puestos de trabajo
+      operationId: listarPuestosTrabajo
+      responses:
+        '200':
+          description: Lista de los puestos de trabajo
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PuestoTrabajo'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/puestos-trabajo/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Puestos de trabajo
+      summary: Obtener un puesto de trabajo por identificador
+      operationId: leerPuestoTrabajo
+      responses:
+        '200':
+          description: Recurso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PuestoTrabajo'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+      - Puestos de trabajo
+      summary: Actualizar un puesto de trabajo
+      operationId: actualizarPuestoTrabajo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PuestoTrabajo'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - Puestos de trabajo
+      summary: Eliminar un puesto de trabajo
+      operationId: eliminarPuestoTrabajo
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/puestos-trabajo/{id}/exists:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Puestos de trabajo
+      summary: Comprobar si existe un puesto de trabajo
+      operationId: existePuestoTrabajo
+      responses:
+        '200':
+          description: Resultado de la comprobación
+          content:
+            application/json:
+              schema:
+                type: boolean
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/frameworks-instalados:
+    post:
+      tags:
+      - Frameworks instalados
+      summary: Crear un framework instalado
+      operationId: crearFrameworkInstalado
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FrameworkInstalado'
+      responses:
+        '201':
+          $ref: '#/components/responses/Created'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      tags:
+      - Frameworks instalados
+      summary: Listar los frameworks instalados
+      operationId: listarFrameworksInstalados
+      responses:
+        '200':
+          description: Lista de los frameworks instalados
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FrameworkInstalado'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/frameworks-instalados/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Frameworks instalados
+      summary: Obtener un framework instalado por identificador
+      operationId: leerFrameworkInstalado
+      responses:
+        '200':
+          description: Recurso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FrameworkInstalado'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+      - Frameworks instalados
+      summary: Actualizar un framework instalado
+      operationId: actualizarFrameworkInstalado
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FrameworkInstalado'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - Frameworks instalados
+      summary: Eliminar un framework instalado
+      operationId: eliminarFrameworkInstalado
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/frameworks-instalados/{id}/exists:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Frameworks instalados
+      summary: Comprobar si existe un framework instalado
+      operationId: existeFrameworkInstalado
+      responses:
+        '200':
+          description: Resultado de la comprobación
+          content:
+            application/json:
+              schema:
+                type: boolean
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/personas:
+    post:
+      tags:
+      - Personas
+      summary: Crear una persona
+      operationId: crearPersona
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Persona'
+      responses:
+        '201':
+          $ref: '#/components/responses/Created'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      tags:
+      - Personas
+      summary: Listar las personas
+      operationId: listarPersonas
+      responses:
+        '200':
+          description: Lista de las personas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Persona'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/personas/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Personas
+      summary: Obtener una persona por identificador
+      operationId: leerPersona
+      responses:
+        '200':
+          description: Recurso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Persona'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+      - Personas
+      summary: Actualizar una persona
+      operationId: actualizarPersona
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Persona'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - Personas
+      summary: Eliminar una persona
+      operationId: eliminarPersona
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/personas/{id}/exists:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Personas
+      summary: Comprobar si existe una persona
+      operationId: existePersona
+      responses:
+        '200':
+          description: Resultado de la comprobación
+          content:
+            application/json:
+              schema:
+                type: boolean
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/accesos-sistema:
+    post:
+      tags:
+      - Accesos al sistema
+      summary: Crear un acceso al sistema
+      operationId: crearAccesoSistema
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccesoSistema'
+      responses:
+        '201':
+          $ref: '#/components/responses/Created'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      tags:
+      - Accesos al sistema
+      summary: Listar los accesos al sistema
+      operationId: listarAccesosSistema
+      responses:
+        '200':
+          description: Lista de los accesos al sistema
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AccesoSistema'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/accesos-sistema/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Accesos al sistema
+      summary: Obtener un acceso al sistema por identificador
+      operationId: leerAccesoSistema
+      responses:
+        '200':
+          description: Recurso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccesoSistema'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+      - Accesos al sistema
+      summary: Actualizar un acceso al sistema
+      operationId: actualizarAccesoSistema
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccesoSistema'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - Accesos al sistema
+      summary: Eliminar un acceso al sistema
+      operationId: eliminarAccesoSistema
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/accesos-sistema/{id}/exists:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Accesos al sistema
+      summary: Comprobar si existe un acceso al sistema
+      operationId: existeAccesoSistema
+      responses:
+        '200':
+          description: Resultado de la comprobación
+          content:
+            application/json:
+              schema:
+                type: boolean
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/asignaciones-proyecto:
+    post:
+      tags:
+      - Asignaciones a proyectos
+      summary: Crear una asignación a proyecto
+      operationId: crearAsignacionProyecto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AsignacionProyecto'
+      responses:
+        '201':
+          $ref: '#/components/responses/Created'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      tags:
+      - Asignaciones a proyectos
+      summary: Listar las asignaciones a proyectos
+      operationId: listarAsignacionesProyecto
+      responses:
+        '200':
+          description: Lista de las asignaciones a proyectos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AsignacionProyecto'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/asignaciones-proyecto/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Asignaciones a proyectos
+      summary: Obtener una asignación a proyecto por identificador
+      operationId: leerAsignacionProyecto
+      responses:
+        '200':
+          description: Recurso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AsignacionProyecto'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+      - Asignaciones a proyectos
+      summary: Actualizar una asignación a proyecto
+      operationId: actualizarAsignacionProyecto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AsignacionProyecto'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - Asignaciones a proyectos
+      summary: Eliminar una asignación a proyecto
+      operationId: eliminarAsignacionProyecto
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/asignaciones-proyecto/{id}/exists:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Asignaciones a proyectos
+      summary: Comprobar si existe una asignación a proyecto
+      operationId: existeAsignacionProyecto
+      responses:
+        '200':
+          description: Resultado de la comprobación
+          content:
+            application/json:
+              schema:
+                type: boolean
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/proyectos:
+    post:
+      tags:
+      - Proyectos
+      summary: Crear un proyecto
+      operationId: crearProyecto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Proyecto'
+      responses:
+        '201':
+          $ref: '#/components/responses/Created'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      tags:
+      - Proyectos
+      summary: Listar los proyectos
+      operationId: listarProyectos
+      responses:
+        '200':
+          description: Lista de los proyectos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Proyecto'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/proyectos/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Proyectos
+      summary: Obtener un proyecto por identificador
+      operationId: leerProyecto
+      responses:
+        '200':
+          description: Recurso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proyecto'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+      - Proyectos
+      summary: Actualizar un proyecto
+      operationId: actualizarProyecto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Proyecto'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - Proyectos
+      summary: Eliminar un proyecto
+      operationId: eliminarProyecto
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/proyectos/{id}/exists:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Proyectos
+      summary: Comprobar si existe un proyecto
+      operationId: existeProyecto
+      responses:
+        '200':
+          description: Resultado de la comprobación
+          content:
+            application/json:
+              schema:
+                type: boolean
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/conocimientos-negocio:
+    post:
+      tags:
+      - Conocimientos de negocio
+      summary: Crear un conocimiento de negocio
+      operationId: crearConocimientoNegocio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConocimientoNegocio'
+      responses:
+        '201':
+          $ref: '#/components/responses/Created'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      tags:
+      - Conocimientos de negocio
+      summary: Listar los conocimientos de negocio
+      operationId: listarConocimientosNegocio
+      responses:
+        '200':
+          description: Lista de los conocimientos de negocio
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConocimientoNegocio'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/conocimientos-negocio/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Conocimientos de negocio
+      summary: Obtener un conocimiento de negocio por identificador
+      operationId: leerConocimientoNegocio
+      responses:
+        '200':
+          description: Recurso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConocimientoNegocio'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+      - Conocimientos de negocio
+      summary: Actualizar un conocimiento de negocio
+      operationId: actualizarConocimientoNegocio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConocimientoNegocio'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - Conocimientos de negocio
+      summary: Eliminar un conocimiento de negocio
+      operationId: eliminarConocimientoNegocio
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/conocimientos-negocio/{id}/exists:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Conocimientos de negocio
+      summary: Comprobar si existe un conocimiento de negocio
+      operationId: existeConocimientoNegocio
+      responses:
+        '200':
+          description: Resultado de la comprobación
+          content:
+            application/json:
+              schema:
+                type: boolean
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/conocimientos-tecnico:
+    post:
+      tags:
+      - Conocimientos técnicos
+      summary: Crear un conocimiento técnico
+      operationId: crearConocimientoTecnico
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConocimientoTecnico'
+      responses:
+        '201':
+          $ref: '#/components/responses/Created'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      tags:
+      - Conocimientos técnicos
+      summary: Listar los conocimientos técnicos
+      operationId: listarConocimientosTecnico
+      responses:
+        '200':
+          description: Lista de los conocimientos técnicos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConocimientoTecnico'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/conocimientos-tecnico/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Conocimientos técnicos
+      summary: Obtener un conocimiento técnico por identificador
+      operationId: leerConocimientoTecnico
+      responses:
+        '200':
+          description: Recurso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConocimientoTecnico'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+      - Conocimientos técnicos
+      summary: Actualizar un conocimiento técnico
+      operationId: actualizarConocimientoTecnico
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConocimientoTecnico'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - Conocimientos técnicos
+      summary: Eliminar un conocimiento técnico
+      operationId: eliminarConocimientoTecnico
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/conocimientos-tecnico/{id}/exists:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Conocimientos técnicos
+      summary: Comprobar si existe un conocimiento técnico
+      operationId: existeConocimientoTecnico
+      responses:
+        '200':
+          description: Resultado de la comprobación
+          content:
+            application/json:
+              schema:
+                type: boolean
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/necesidades-acceso:
+    post:
+      tags:
+      - Necesidades de acceso
+      summary: Crear una necesidad de acceso
+      operationId: crearNecesidadesAcceso
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NecesidadesAcceso'
+      responses:
+        '201':
+          $ref: '#/components/responses/Created'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      tags:
+      - Necesidades de acceso
+      summary: Listar las necesidades de acceso
+      operationId: listarNecesidadesAcceso
+      responses:
+        '200':
+          description: Lista de las necesidades de acceso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NecesidadesAcceso'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/necesidades-acceso/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Necesidades de acceso
+      summary: Obtener una necesidad de acceso por identificador
+      operationId: leerNecesidadesAcceso
+      responses:
+        '200':
+          description: Recurso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NecesidadesAcceso'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+      - Necesidades de acceso
+      summary: Actualizar una necesidad de acceso
+      operationId: actualizarNecesidadesAcceso
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NecesidadesAcceso'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - Necesidades de acceso
+      summary: Eliminar una necesidad de acceso
+      operationId: eliminarNecesidadesAcceso
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/necesidades-acceso/{id}/exists:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Necesidades de acceso
+      summary: Comprobar si existe una necesidad de acceso
+      operationId: existeNecesidadesAcceso
+      responses:
+        '200':
+          description: Resultado de la comprobación
+          content:
+            application/json:
+              schema:
+                type: boolean
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/necesidades-herramientas:
+    post:
+      tags:
+      - Necesidades de herramientas
+      summary: Crear una necesidad de herramientas
+      operationId: crearNecesidadesHerramientas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NecesidadesHerramientas'
+      responses:
+        '201':
+          $ref: '#/components/responses/Created'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      tags:
+      - Necesidades de herramientas
+      summary: Listar las necesidades de herramientas
+      operationId: listarNecesidadesHerramientas
+      responses:
+        '200':
+          description: Lista de las necesidades de herramientas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NecesidadesHerramientas'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/necesidades-herramientas/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Necesidades de herramientas
+      summary: Obtener una necesidad de herramientas por identificador
+      operationId: leerNecesidadesHerramientas
+      responses:
+        '200':
+          description: Recurso encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NecesidadesHerramientas'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+      - Necesidades de herramientas
+      summary: Actualizar una necesidad de herramientas
+      operationId: actualizarNecesidadesHerramientas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NecesidadesHerramientas'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+      - Necesidades de herramientas
+      summary: Eliminar una necesidad de herramientas
+      operationId: eliminarNecesidadesHerramientas
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/necesidades-herramientas/{id}/exists:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - Necesidades de herramientas
+      summary: Comprobar si existe una necesidad de herramientas
+      operationId: existeNecesidadesHerramientas
+      responses:
+        '200':
+          description: Resultado de la comprobación
+          content:
+            application/json:
+              schema:
+                type: boolean
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: Identificador del recurso
+      schema:
+        type: integer
+        format: int64
+  responses:
+    Created:
+      description: Recurso creado; devuelve el identificador asignado
+      content:
+        application/json:
+          schema:
+            type: integer
+            format: int64
+          example: 1
+    NoContent:
+      description: Operación completada sin contenido
+    BadRequest:
+      description: Solicitud inválida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    NotFound:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    InternalServerError:
+      description: Error interno del servidor
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+  schemas:
+    Empresa:
+      type: object
+      properties:
+        nombre:
+          type: string
+    PuestoTrabajo:
+      type: object
+      properties:
+        sistemaOperativo:
+          type: string
+        versionSO:
+          type: string
+        frameworksInstalados:
+          type: array
+          items:
+            $ref: '#/components/schemas/FrameworkInstalado'
+        ip:
+          type: string
+    FrameworkInstalado:
+      type: object
+      properties:
+        nombre:
+          type: string
+        version:
+          type: string
+    Persona:
+      type: object
+      properties:
+        nombre:
+          type: string
+        empresa:
+          $ref: '#/components/schemas/Empresa'
+        puestoTrabajo:
+          $ref: '#/components/schemas/PuestoTrabajo'
+        accesos:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccesoSistema'
+        asignaciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/AsignacionProyecto'
+    AccesoSistema:
+      type: object
+      properties:
+        sistema:
+          type: string
+        grupoFuncional:
+          type: string
+    AsignacionProyecto:
+      type: object
+      properties:
+        persona:
+          $ref: '#/components/schemas/Persona'
+        proyecto:
+          $ref: '#/components/schemas/Proyecto'
+    Proyecto:
+      type: object
+      properties:
+        nombre:
+          type: string
+        conocimientoNegocio:
+          $ref: '#/components/schemas/ConocimientoNegocio'
+        conocimientoTecnico:
+          $ref: '#/components/schemas/ConocimientoTecnico'
+        necesidadesAcceso:
+          $ref: '#/components/schemas/NecesidadesAcceso'
+        necesidadesHerramientas:
+          $ref: '#/components/schemas/NecesidadesHerramientas'
+        asignaciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/AsignacionProyecto'
+    ConocimientoNegocio:
+      type: object
+      properties:
+        urlTaiga:
+          type: string
+        urlAtispedia:
+          type: string
+        gestoresDocumentales:
+          type: array
+          items:
+            type: string
+    ConocimientoTecnico:
+      type: object
+      properties:
+        lenguajes:
+          type: array
+          items:
+            type: string
+        frameworks:
+          type: array
+          items:
+            type: string
+        baseDatos:
+          type: string
+    NecesidadesAcceso:
+      type: object
+      properties:
+        accesos:
+          type: array
+          items:
+            type: string
+        gruposFuncionales:
+          type: array
+          items:
+            type: string
+    NecesidadesHerramientas:
+      type: object
+      properties:
+        ide:
+          type: string
+        gestorProyecto:
+          type: string
+        configuracionMaven:
+          type: string
+        visorBaseDatos:
+          type: string
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+        mensaje:
+          type: string

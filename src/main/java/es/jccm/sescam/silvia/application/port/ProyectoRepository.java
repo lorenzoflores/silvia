@@ -8,7 +8,7 @@ import java.util.Optional;
 /**
  * Puerto de salida para la persistencia de proyectos.
  */
-public interface ProyectoRepository {
+public interface ProyectoRepository extends CrudRepository<Proyecto> {
 
     Proyecto save(Proyecto proyecto);
 

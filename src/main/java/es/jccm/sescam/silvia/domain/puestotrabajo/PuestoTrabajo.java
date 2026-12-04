@@ -3,6 +3,7 @@ package es.jccm.sescam.silvia.domain.puestotrabajo;
 import java.util.List;
 
 public class PuestoTrabajo {
+    private Long id;
     private String sistemaOperativo;
     private String versionSO;
     private List<FrameworkInstalado> frameworksInstalados;
@@ -13,6 +14,13 @@ public class PuestoTrabajo {
         this.versionSO = versionSO;
         this.frameworksInstalados = frameworksInstalados;
         this.ip = ip;
+    }
+     public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getSistemaOperativo() {

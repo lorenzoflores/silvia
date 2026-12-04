@@ -1,12 +1,20 @@
 package es.jccm.sescam.silvia.domain.persona;
 
 public class AccesoSistema {
+    private Long id;
     private String sistema;        
     private String grupoFuncional;  
 
     public AccesoSistema(String sistema, String grupoFuncional) {
         this.sistema = sistema;
         this.grupoFuncional = grupoFuncional;
+    }
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getSistema() {

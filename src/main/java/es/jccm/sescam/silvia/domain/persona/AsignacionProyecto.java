@@ -3,6 +3,7 @@ package es.jccm.sescam.silvia.domain.persona;
 import es.jccm.sescam.silvia.domain.proyecto.Proyecto;
 
 public class AsignacionProyecto {
+    private Long id;
     private Persona persona;
     private Proyecto proyecto;
 
@@ -11,6 +12,13 @@ public class AsignacionProyecto {
         this.proyecto = proyecto;
         persona.addAsignacion(this);
         proyecto.addAsignacion(this);
+    }
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public Persona getPersona() { return persona; }

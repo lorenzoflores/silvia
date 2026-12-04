@@ -1,0 +1,9 @@
+﻿# Maven
+target/
+
+# IDEs y sistema
+.idea/
+*.iml
+.vs/
+.DS_Store
+Thumbs.db

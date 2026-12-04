@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Persona {
+    private Long id;
     private String nombre;
     private Empresa empresa;
     private PuestoTrabajo puestoTrabajo;
@@ -17,6 +18,13 @@ public class Persona {
         this.nombre = nombre;
         this.empresa = empresa;
         this.puestoTrabajo = puestoTrabajo;
+    }
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public void addAcceso(AccesoSistema acceso) {

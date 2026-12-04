@@ -1,10 +1,19 @@
 package es.jccm.sescam.silvia.domain.empresa;
 
 public class Empresa {
+    private Long id;
     private String nombre;
 
     public Empresa(String nombre) {
         this.nombre = nombre;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getNombre() {

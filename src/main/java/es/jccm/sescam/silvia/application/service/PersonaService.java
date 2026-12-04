@@ -7,25 +7,31 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Caso de uso de alta y consulta de personas.
+ * Caso de uso CRUD y de consulta por nombre de personas.
  */
-public class PersonaService {
+public class PersonaService extends CrudService<Persona> {
 
     private final PersonaRepository personaRepository;
 
     public PersonaService(PersonaRepository personaRepository) {
+        super(personaRepository);
         this.personaRepository = personaRepository;
     }
 
     public Persona registrarPersona(Persona persona) {
-        return personaRepository.save(persona);
+        crear(persona);
+        return persona;
     }
 
     public Optional<Persona> buscarPersona(String nombre) {
-        return personaRepository.findByNombre(nombre);
+        return buscarPorNombre(nombre);
     }
 
     public List<Persona> listarPersonas() {
-        return personaRepository.findAll();
+        return listar();
+    }
+
+    public Optional<Persona> buscarPorNombre(String nombre) {
+        return personaRepository.findByNombre(nombre);
     }
 }

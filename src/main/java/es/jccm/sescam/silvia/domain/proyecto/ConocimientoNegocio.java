@@ -3,6 +3,7 @@ package es.jccm.sescam.silvia.domain.proyecto;
 import java.util.List;
 
 public class ConocimientoNegocio {
+    private Long id;
     private String urlTaiga;
     private String urlAtispedia;
     private List<String> gestoresDocumentales;
@@ -11,6 +12,13 @@ public class ConocimientoNegocio {
         this.urlTaiga = urlTaiga;
         this.urlAtispedia = urlAtispedia;
         this.gestoresDocumentales = gestoresDocumentales;
+    }
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getUrlTaiga() { return urlTaiga; }

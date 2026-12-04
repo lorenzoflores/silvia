@@ -1,6 +1,7 @@
 package es.jccm.sescam.silvia.domain.proyecto;
 
 public class NecesidadesHerramientas {
+    private Long id;
     private String ide;
     private String gestorProyecto;
     private String configuracionMaven;
@@ -12,6 +13,13 @@ public class NecesidadesHerramientas {
         this.gestorProyecto = gestorProyecto;
         this.configuracionMaven = configuracionMaven;
         this.visorBaseDatos = visorBaseDatos;
+    }
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getIde() { return ide; }

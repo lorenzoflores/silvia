@@ -3,6 +3,7 @@ package es.jccm.sescam.silvia.domain.proyecto;
 import java.util.List;
 
 public class ConocimientoTecnico {
+    private Long id;
     private List<String> lenguajes;
     private List<String> frameworks;
     private String baseDatos;
@@ -13,6 +14,13 @@ public class ConocimientoTecnico {
         this.baseDatos = baseDatos;
     }
 
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
     public List<String> getLenguajes() { return lenguajes; }
     public void setLenguajes(List<String> lenguajes) { this.lenguajes = lenguajes; }
     public List<String> getFrameworks() { return frameworks; }

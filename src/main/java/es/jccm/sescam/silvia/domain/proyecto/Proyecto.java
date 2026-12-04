@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Proyecto {
+    private Long id;
     private String nombre;
     private ConocimientoNegocio conocimientoNegocio;
     private ConocimientoTecnico conocimientoTecnico;
@@ -22,6 +23,13 @@ public class Proyecto {
         this.conocimientoTecnico = conocimientoTecnico;
         this.necesidadesAcceso = necesidadesAcceso;
         this.necesidadesHerramientas = necesidadesHerramientas;
+    }
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public void addAsignacion(AsignacionProyecto asignacion) {
