@@ -1,11 +1,17 @@
 package es.jccm.sescam.silvia.domain.proyecto;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class NecesidadesAcceso {
     private Long id;
     private List<String> accesos;            // VPN, LDAP, OpenShift, GitLab
     private List<String> gruposFuncionales;  // grupos que dan esos accesos (SMAX)
+
+    public NecesidadesAcceso() {
+        this.accesos = new ArrayList<>();
+        this.gruposFuncionales = new ArrayList<>();
+    }
 
     public NecesidadesAcceso(List<String> accesos, List<String> gruposFuncionales) {
         this.accesos = accesos;

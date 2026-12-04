@@ -1,5 +1,6 @@
 package es.jccm.sescam.silvia.domain.proyecto;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ConocimientoTecnico {
@@ -7,6 +8,11 @@ public class ConocimientoTecnico {
     private List<String> lenguajes;
     private List<String> frameworks;
     private String baseDatos;
+
+    public ConocimientoTecnico() {
+        this.lenguajes = new ArrayList<>();
+        this.frameworks = new ArrayList<>();
+    }
 
     public ConocimientoTecnico(List<String> lenguajes, List<String> frameworks, String baseDatos) {
         this.lenguajes = lenguajes;

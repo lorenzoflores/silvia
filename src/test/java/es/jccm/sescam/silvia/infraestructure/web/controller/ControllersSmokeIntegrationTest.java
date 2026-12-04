@@ -33,17 +33,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Smoke test parametrizado de los 11 controladores CRUD.
+ * Smoke test parametrizado de los recursos CRUD que no necesitan relaciones.
  *
- * Cada invocacion crea su propio recurso con un marcador unico, ejecuta el ciclo
- * POST -> GET lista -> GET id -> exists -> PUT -> DELETE y comprueba los codigos
- * HTTP y, cuando el dominio lo permite, el contenido persistido.
- *
- * Limitacion conocida: {@code AsignacionProyecto} solo persiste FKs escalares
- * (persona_id / proyecto_id) y el {@code DomainMapper} las deja a null porque el
- * dominio no modela esos ids. Por tanto no hay ningun campo propio cuyo contenido
- * pueda verificarse tras un GET; para ese recurso se comprueban unicamente los
- * codigos HTTP y la existencia del registro.
+ * Los recursos con claves foraneas obligatorias (framework, persona, acceso,
+ * asignacion y proyecto) se cubren en {@link RelacionesControllerIntegrationTest}.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -80,40 +73,14 @@ class ControllersSmokeIntegrationTest {
                             cuerpo.put("ip", "10.0.0.7");
                             return cuerpo;
                         },
-                        // frameworksInstalados es @Transient en la entidad: no se comprueba tras el GET.
-                        marca -> Map.<String, Object>of("sistemaOperativo", "Windows",
-                                "versionSO", "11 " + marca, "ip", "10.0.0.8"),
-                        true),
-
-                new Recurso("/api/frameworks-instalados",
-                        marca -> Map.<String, Object>of("nombre", "Framework " + marca, "version", "1.0"),
-                        marca -> Map.<String, Object>of("nombre", "Framework UPD " + marca, "version", "2.0"),
-                        true),
-
-                new Recurso("/api/personas",
-                        marca -> Map.<String, Object>of("nombre", "Persona " + marca),
-                        marca -> Map.<String, Object>of("nombre", "Persona UPD " + marca),
-                        true),
-
-                new Recurso("/api/accesos-sistema",
-                        marca -> Map.<String, Object>of("sistema", "SMAX " + marca,
-                                "grupoFuncional", "Desarrollo"),
-                        marca -> Map.<String, Object>of("sistema", "LDAP " + marca,
-                                "grupoFuncional", "Operaciones"),
-                        true),
-
-                new Recurso("/api/asignaciones-proyecto",
-                        marca -> Map.<String, Object>of(
-                                "persona", Map.of("nombre", "Persona " + marca),
-                                "proyecto", Map.of("nombre", "Proyecto " + marca)),
-                        marca -> Map.<String, Object>of(
-                                "persona", Map.of("nombre", "Persona UPD " + marca),
-                                "proyecto", Map.of("nombre", "Proyecto UPD " + marca)),
-                        false),
-
-                new Recurso("/api/proyectos",
-                        marca -> Map.<String, Object>of("nombre", "Proyecto " + marca),
-                        marca -> Map.<String, Object>of("nombre", "Proyecto UPD " + marca),
+                        marca -> {
+                            Map<String, Object> cuerpo = new LinkedHashMap<>();
+                            cuerpo.put("sistemaOperativo", "Windows");
+                            cuerpo.put("versionSO", "11 " + marca);
+                            cuerpo.put("frameworksInstalados", List.of());
+                            cuerpo.put("ip", "10.0.0.8");
+                            return cuerpo;
+                        },
                         true),
 
                 new Recurso("/api/conocimientos-negocio",
@@ -152,11 +119,10 @@ class ControllersSmokeIntegrationTest {
 
     @ParameterizedTest(name = "CRUD HTTP de {0}")
     @MethodSource("recursos")
-    @DisplayName("Ciclo CRUD completo para los 11 controladores")
+    @DisplayName("Ciclo CRUD completo para los recursos sin relaciones obligatorias")
     void cicloCrudDeTodosLosControladores(Recurso recurso) throws Exception {
         String marca = UUID.randomUUID().toString().substring(0, 8);
 
-        // POST -> 201 + Location; el cuerpo de respuesta es el id generado.
         MvcResult creacion = mockMvc.perform(post(recurso.path())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
@@ -168,7 +134,6 @@ class ControllersSmokeIntegrationTest {
         long id = objectMapper.readTree(creacion.getResponse().getContentAsString()).asLong();
         assertTrue(id > 0, () -> "El POST a " + recurso.path() + " debe devolver un id positivo");
 
-        // GET listado -> 200 y, cuando es verificable, el elemento con su marcador.
         MvcResult listado = mockMvc.perform(get(recurso.path()))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -179,7 +144,6 @@ class ControllersSmokeIntegrationTest {
                     () -> "El listado de " + recurso.path() + " debe contener el recurso creado (" + marca + ")");
         }
 
-        // GET /{id} -> 200.
         MvcResult lectura = mockMvc.perform(get(recurso.path() + "/" + id))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -188,12 +152,10 @@ class ControllersSmokeIntegrationTest {
                     () -> "El GET de " + recurso.path() + " debe devolver el recurso creado");
         }
 
-        // GET /{id}/exists -> true.
         mockMvc.perform(get(recurso.path() + "/" + id + "/exists"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("true"));
 
-        // PUT -> 204 y el contenido actualizado se lee de nuevo.
         Map<String, Object> cuerpoActualizado = recurso.cuerpoActualizacion().apply(marca);
         mockMvc.perform(put(recurso.path() + "/" + id)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -214,7 +176,6 @@ class ControllersSmokeIntegrationTest {
             });
         }
 
-        // DELETE -> 204, exists -> false y GET -> 404.
         mockMvc.perform(delete(recurso.path() + "/" + id))
                 .andExpect(status().isNoContent());
 

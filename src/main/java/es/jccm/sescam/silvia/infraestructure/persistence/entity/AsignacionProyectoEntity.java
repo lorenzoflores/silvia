@@ -22,10 +22,10 @@ public class AsignacionProyectoEntity {
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "persona_id")
+    @Column(name = "persona_id", nullable = false)
     private Long personaId;
 
-    @Column(name = "proyecto_id")
+    @Column(name = "proyecto_id", nullable = false)
     private Long proyectoId;
 
     public Long getId() {

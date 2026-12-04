@@ -1,5 +1,6 @@
 package es.jccm.sescam.silvia.domain.proyecto;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ConocimientoNegocio {
@@ -7,6 +8,10 @@ public class ConocimientoNegocio {
     private String urlTaiga;
     private String urlAtispedia;
     private List<String> gestoresDocumentales;
+
+    public ConocimientoNegocio() {
+        this.gestoresDocumentales = new ArrayList<>();
+    }
 
     public ConocimientoNegocio(String urlTaiga, String urlAtispedia, List<String> gestoresDocumentales) {
         this.urlTaiga = urlTaiga;

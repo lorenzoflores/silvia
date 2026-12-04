@@ -19,7 +19,7 @@ public class EmpresaEntity {
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "nombre")
+    @Column(name = "nombre", nullable = false)
     private String nombre;
 
     public Long getId() {

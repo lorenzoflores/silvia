@@ -1193,12 +1193,24 @@ components:
   schemas:
     Empresa:
       type: object
+      required:
+      - nombre
       properties:
+        id:
+          type: integer
+          format: int64
         nombre:
           type: string
     PuestoTrabajo:
       type: object
+      required:
+      - sistemaOperativo
+      - versionSO
+      - ip
       properties:
+        id:
+          type: integer
+          format: int64
         sistemaOperativo:
           type: string
         versionSO:
@@ -1211,14 +1223,30 @@ components:
           type: string
     FrameworkInstalado:
       type: object
+      required:
+      - puestoTrabajo
+      - nombre
+      - version
       properties:
+        id:
+          type: integer
+          format: int64
+        puestoTrabajo:
+          $ref: '#/components/schemas/PuestoTrabajo'
         nombre:
           type: string
         version:
           type: string
     Persona:
       type: object
+      required:
+      - nombre
+      - empresa
+      - puestoTrabajo
       properties:
+        id:
+          type: integer
+          format: int64
         nombre:
           type: string
         empresa:
@@ -1229,27 +1257,47 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AccesoSistema'
-        asignaciones:
-          type: array
-          items:
-            $ref: '#/components/schemas/AsignacionProyecto'
     AccesoSistema:
       type: object
+      required:
+      - persona
+      - sistema
+      - grupoFuncional
       properties:
+        id:
+          type: integer
+          format: int64
+        persona:
+          $ref: '#/components/schemas/Persona'
         sistema:
           type: string
         grupoFuncional:
           type: string
     AsignacionProyecto:
       type: object
+      required:
+      - persona
+      - proyecto
       properties:
+        id:
+          type: integer
+          format: int64
         persona:
           $ref: '#/components/schemas/Persona'
         proyecto:
           $ref: '#/components/schemas/Proyecto'
     Proyecto:
       type: object
+      required:
+      - nombre
+      - conocimientoNegocio
+      - conocimientoTecnico
+      - necesidadesAcceso
+      - necesidadesHerramientas
       properties:
+        id:
+          type: integer
+          format: int64
         nombre:
           type: string
         conocimientoNegocio:
@@ -1260,13 +1308,12 @@ components:
           $ref: '#/components/schemas/NecesidadesAcceso'
         necesidadesHerramientas:
           $ref: '#/components/schemas/NecesidadesHerramientas'
-        asignaciones:
-          type: array
-          items:
-            $ref: '#/components/schemas/AsignacionProyecto'
     ConocimientoNegocio:
       type: object
       properties:
+        id:
+          type: integer
+          format: int64
         urlTaiga:
           type: string
         urlAtispedia:
@@ -1278,6 +1325,9 @@ components:
     ConocimientoTecnico:
       type: object
       properties:
+        id:
+          type: integer
+          format: int64
         lenguajes:
           type: array
           items:
@@ -1291,6 +1341,9 @@ components:
     NecesidadesAcceso:
       type: object
       properties:
+        id:
+          type: integer
+          format: int64
         accesos:
           type: array
           items:
@@ -1302,6 +1355,9 @@ components:
     NecesidadesHerramientas:
       type: object
       properties:
+        id:
+          type: integer
+          format: int64
         ide:
           type: string
         gestorProyecto:

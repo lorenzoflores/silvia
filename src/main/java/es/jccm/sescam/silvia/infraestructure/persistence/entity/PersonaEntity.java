@@ -26,13 +26,13 @@ public class PersonaEntity {
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "nombre")
+    @Column(name = "nombre", nullable = false)
     private String nombre;
 
-    @Column(name = "empresa_id")
+    @Column(name = "empresa_id", nullable = false)
     private Long empresaId;
 
-    @Column(name = "puesto_trabajo_id")
+    @Column(name = "puesto_trabajo_id", nullable = false)
     private Long puestoTrabajoId;
 
     /** Los accesos y asignaciones se persisten en sus propias tablas/adaptadores. */

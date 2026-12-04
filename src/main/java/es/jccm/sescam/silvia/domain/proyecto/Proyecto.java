@@ -1,18 +1,35 @@
 package es.jccm.sescam.silvia.domain.proyecto;
 
 import es.jccm.sescam.silvia.domain.persona.AsignacionProyecto;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class Proyecto {
     private Long id;
+
+    @NotBlank(message = "El nombre del proyecto es obligatorio")
+    @Size(max = 255, message = "El nombre no puede superar 255 caracteres")
     private String nombre;
+
+    @NotNull(message = "El conocimiento de negocio es obligatorio")
     private ConocimientoNegocio conocimientoNegocio;
+
+    @NotNull(message = "El conocimiento tecnico es obligatorio")
     private ConocimientoTecnico conocimientoTecnico;
+
+    @NotNull(message = "Las necesidades de acceso son obligatorias")
     private NecesidadesAcceso necesidadesAcceso;
+
+    @NotNull(message = "Las necesidades de herramientas son obligatorias")
     private NecesidadesHerramientas necesidadesHerramientas;
     private List<AsignacionProyecto> asignaciones = new ArrayList<>();
+
+    public Proyecto() {
+    }
 
     public Proyecto(String nombre, ConocimientoNegocio conocimientoNegocio,
                     ConocimientoTecnico conocimientoTecnico,

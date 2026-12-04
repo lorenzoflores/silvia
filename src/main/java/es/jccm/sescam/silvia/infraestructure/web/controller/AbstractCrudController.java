@@ -2,6 +2,7 @@ package es.jccm.sescam.silvia.infraestructure.web.controller;
 
 import es.jccm.sescam.silvia.application.service.CrudService;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,7 +29,7 @@ public abstract class AbstractCrudController<T> {
 
     @Operation(summary = "Crear un nuevo recurso")
     @PostMapping("")
-    public ResponseEntity<Long> crear(@RequestBody T body) {
+    public ResponseEntity<Long> crear(@Valid @RequestBody T body) {
         Long id = service.crear(body);
         return ResponseEntity.created(URI.create("/" + id)).body(id);
     }
@@ -53,7 +54,7 @@ public abstract class AbstractCrudController<T> {
 
     @Operation(summary = "Actualizar un recurso existente")
     @PutMapping("/{id}")
-    public ResponseEntity<Void> actualizar(@PathVariable("id") Long id, @RequestBody T body) {
+    public ResponseEntity<Void> actualizar(@PathVariable("id") Long id, @Valid @RequestBody T body) {
         service.actualizar(id, body);
         return ResponseEntity.noContent().build();
     }

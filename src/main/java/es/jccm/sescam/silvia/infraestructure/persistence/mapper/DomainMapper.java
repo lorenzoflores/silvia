@@ -92,6 +92,9 @@ public final class DomainMapper {
         FrameworkInstaladoEntity entity = new FrameworkInstaladoEntity();
         entity.setNombre(domain.getNombre());
         entity.setVersion(domain.getVersion());
+        if (domain.getPuestoTrabajo() != null) {
+            entity.setPuestoTrabajoId(domain.getPuestoTrabajo().getId());
+        }
         return entity;
     }
 
@@ -103,9 +106,14 @@ public final class DomainMapper {
         return entity;
     }
 
-        public static FrameworkInstalado toDomain(FrameworkInstaladoEntity entity) {
+    public static FrameworkInstalado toDomain(FrameworkInstaladoEntity entity) {
+        return toDomain(entity, null);
+    }
+
+    public static FrameworkInstalado toDomain(FrameworkInstaladoEntity entity, PuestoTrabajo puestoTrabajo) {
         FrameworkInstalado domain = new FrameworkInstalado(entity.getNombre(), entity.getVersion());
         domain.setId(entity.getId());
+        domain.setPuestoTrabajo(puestoTrabajo);
         return domain;
     }
 
@@ -114,7 +122,12 @@ public final class DomainMapper {
     public static PersonaEntity toEntity(Persona domain) {
         PersonaEntity entity = new PersonaEntity();
         entity.setNombre(domain.getNombre());
-        // El dominio no guarda los ids de empresa/puestoTrabajo: quedan a null.
+        if (domain.getEmpresa() != null) {
+            entity.setEmpresaId(domain.getEmpresa().getId());
+        }
+        if (domain.getPuestoTrabajo() != null) {
+            entity.setPuestoTrabajoId(domain.getPuestoTrabajo().getId());
+        }
         List<AccesoSistemaEntity> accesos = new ArrayList<>();
         if (domain.getAccesos() != null) {
             for (AccesoSistema acceso : domain.getAccesos()) {
@@ -144,9 +157,12 @@ public final class DomainMapper {
         return entity;
     }
 
-        public static Persona toDomain(PersonaEntity entity) {
-        // No es posible reconstruir Empresa/PuestoTrabajo desde una FK escalar.
-        Persona domain = new Persona(entity.getNombre(), null, null);
+    public static Persona toDomain(PersonaEntity entity) {
+        return toDomain(entity, null, null);
+    }
+
+    public static Persona toDomain(PersonaEntity entity, Empresa empresa, PuestoTrabajo puestoTrabajo) {
+        Persona domain = new Persona(entity.getNombre(), empresa, puestoTrabajo);
         domain.setId(entity.getId());
         List<AccesoSistema> accesos = new ArrayList<>();
         if (entity.getAccesos() != null) {
@@ -171,6 +187,9 @@ public final class DomainMapper {
         AccesoSistemaEntity entity = new AccesoSistemaEntity();
         entity.setSistema(domain.getSistema());
         entity.setGrupoFuncional(domain.getGrupoFuncional());
+        if (domain.getPersona() != null) {
+            entity.setPersonaId(domain.getPersona().getId());
+        }
         return entity;
     }
 
@@ -182,9 +201,14 @@ public final class DomainMapper {
         return entity;
     }
 
-        public static AccesoSistema toDomain(AccesoSistemaEntity entity) {
+    public static AccesoSistema toDomain(AccesoSistemaEntity entity) {
+        return toDomain(entity, null);
+    }
+
+    public static AccesoSistema toDomain(AccesoSistemaEntity entity, Persona persona) {
         AccesoSistema domain = new AccesoSistema(entity.getSistema(), entity.getGrupoFuncional());
         domain.setId(entity.getId());
+        domain.setPersona(persona);
         return domain;
     }
 
@@ -199,9 +223,13 @@ public final class DomainMapper {
         AsignacionProyectoEntity entity = new AsignacionProyectoEntity();
         if (padres.length > 0) {
             entity.setPersonaId(padres[0]);
+        } else if (domain.getPersona() != null) {
+            entity.setPersonaId(domain.getPersona().getId());
         }
         if (padres.length > 1) {
             entity.setProyectoId(padres[1]);
+        } else if (domain.getProyecto() != null) {
+            entity.setProyectoId(domain.getProyecto().getId());
         }
         return entity;
     }
@@ -210,10 +238,8 @@ public final class DomainMapper {
         return toDomain(entity, null, null);
     }
 
-        public static AsignacionProyecto toDomain(AsignacionProyectoEntity entity, Persona persona, Proyecto proyecto) {
-        Persona personaDominio = persona != null ? persona : new Persona(null, null, null);
-        Proyecto proyectoDominio = proyecto != null ? proyecto : new Proyecto(null, null, null, null, null);
-        AsignacionProyecto domain = new AsignacionProyecto(personaDominio, proyectoDominio);
+    public static AsignacionProyecto toDomain(AsignacionProyectoEntity entity, Persona persona, Proyecto proyecto) {
+        AsignacionProyecto domain = new AsignacionProyecto(persona, proyecto);
         domain.setId(entity.getId());
         return domain;
     }
@@ -223,7 +249,18 @@ public final class DomainMapper {
     public static ProyectoEntity toEntity(Proyecto domain) {
         ProyectoEntity entity = new ProyectoEntity();
         entity.setNombre(domain.getNombre());
-        // El dominio no guarda los ids de las cuatro relaciones: quedan a null.
+        if (domain.getConocimientoNegocio() != null) {
+            entity.setConocimientoNegocioId(domain.getConocimientoNegocio().getId());
+        }
+        if (domain.getConocimientoTecnico() != null) {
+            entity.setConocimientoTecnicoId(domain.getConocimientoTecnico().getId());
+        }
+        if (domain.getNecesidadesAcceso() != null) {
+            entity.setNecesidadesAccesoId(domain.getNecesidadesAcceso().getId());
+        }
+        if (domain.getNecesidadesHerramientas() != null) {
+            entity.setNecesidadesHerramientasId(domain.getNecesidadesHerramientas().getId());
+        }
         List<AsignacionProyectoEntity> asignaciones = new ArrayList<>();
         if (domain.getAsignaciones() != null) {
             for (AsignacionProyecto asignacion : domain.getAsignaciones()) {
@@ -252,9 +289,17 @@ public final class DomainMapper {
         return entity;
     }
 
-        public static Proyecto toDomain(ProyectoEntity entity) {
-        // Las FKs son escalares: no pueden reconstruirse los objetos anidados.
-        Proyecto domain = new Proyecto(entity.getNombre(), null, null, null, null);
+    public static Proyecto toDomain(ProyectoEntity entity) {
+        return toDomain(entity, null, null, null, null);
+    }
+
+    public static Proyecto toDomain(ProyectoEntity entity,
+                                    ConocimientoNegocio conocimientoNegocio,
+                                    ConocimientoTecnico conocimientoTecnico,
+                                    NecesidadesAcceso necesidadesAcceso,
+                                    NecesidadesHerramientas necesidadesHerramientas) {
+        Proyecto domain = new Proyecto(entity.getNombre(), conocimientoNegocio, conocimientoTecnico,
+                necesidadesAcceso, necesidadesHerramientas);
         domain.setId(entity.getId());
         List<AsignacionProyecto> asignaciones = new ArrayList<>();
         if (entity.getAsignaciones() != null) {

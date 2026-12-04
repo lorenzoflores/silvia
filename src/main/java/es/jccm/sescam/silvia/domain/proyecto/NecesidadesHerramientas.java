@@ -7,6 +7,9 @@ public class NecesidadesHerramientas {
     private String configuracionMaven;
     private String visorBaseDatos;
 
+    public NecesidadesHerramientas() {
+    }
+
     public NecesidadesHerramientas(String ide, String gestorProyecto,
                                    String configuracionMaven, String visorBaseDatos) {
         this.ide = ide;

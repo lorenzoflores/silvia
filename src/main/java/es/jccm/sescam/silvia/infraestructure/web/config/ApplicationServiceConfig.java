@@ -1,8 +1,7 @@
 package es.jccm.sescam.silvia.infraestructure.web.config;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import es.jccm.sescam.silvia.application.port.CrudRepository;
 import es.jccm.sescam.silvia.application.port.PersonaRepository;
 import es.jccm.sescam.silvia.application.port.ProyectoRepository;
@@ -94,9 +93,9 @@ public class ApplicationServiceConfig {
     }
 
     /**
-     * Los objetos de dominio no tienen constructor por defecto y no pueden anotarse
-     * (estan fuera de la capa web). Los mixins permiten a Jackson crearlos desde el
-     * cuerpo JSON y evitan ciclos de serializacion en las asignaciones.
+     * Los mixins evitan ciclos de serializacion en las relaciones bidireccionales.
+     * La deserializacion usa los constructores sin argumentos y los setters de las
+     * clases de dominio.
      */
     @Bean
     public Jackson2ObjectMapperBuilderCustomizer domainJacksonCustomizer() {
@@ -115,34 +114,19 @@ public class ApplicationServiceConfig {
     }
 
     abstract static class EmpresaMixin {
-        @JsonCreator
-        EmpresaMixin(@JsonProperty("nombre") String nombre) {
-        }
     }
 
     abstract static class PuestoTrabajoMixin {
-        @JsonCreator
-        PuestoTrabajoMixin(@JsonProperty("sistemaOperativo") String sistemaOperativo,
-                           @JsonProperty("versionSO") String versionSO,
-                           @JsonProperty("frameworksInstalados") java.util.List<FrameworkInstalado> frameworksInstalados,
-                           @JsonProperty("ip") String ip) {
-        }
     }
 
     abstract static class FrameworkInstaladoMixin {
-        @JsonCreator
-        FrameworkInstaladoMixin(@JsonProperty("nombre") String nombre,
-                                @JsonProperty("version") String version) {
+        @JsonIgnoreProperties({"frameworksInstalados"})
+        public PuestoTrabajo getPuestoTrabajo() {
+            return null;
         }
     }
 
     abstract static class PersonaMixin {
-        @JsonCreator
-        PersonaMixin(@JsonProperty("nombre") String nombre,
-                     @JsonProperty("empresa") Empresa empresa,
-                     @JsonProperty("puestoTrabajo") PuestoTrabajo puestoTrabajo) {
-        }
-
         @JsonIgnore
         public java.util.List<AsignacionProyecto> getAsignaciones() {
             return null;
@@ -150,32 +134,16 @@ public class ApplicationServiceConfig {
     }
 
     abstract static class AccesoSistemaMixin {
-        @JsonCreator
-        AccesoSistemaMixin(@JsonProperty("sistema") String sistema,
-                           @JsonProperty("grupoFuncional") String grupoFuncional) {
+        @JsonIgnoreProperties({"accesos", "asignaciones"})
+        public Persona getPersona() {
+            return null;
         }
     }
 
     abstract static class AsignacionProyectoMixin {
-        @JsonCreator
-        AsignacionProyectoMixin(@JsonProperty("persona") Persona persona,
-                                @JsonProperty("proyecto") Proyecto proyecto) {
-        }
     }
 
     abstract static class ProyectoMixin {
-        @JsonCreator
-        ProyectoMixin(@JsonProperty("nombre") String nombre,
-                      @JsonProperty("conocimientoNegocio")
-                      es.jccm.sescam.silvia.domain.proyecto.ConocimientoNegocio conocimientoNegocio,
-                      @JsonProperty("conocimientoTecnico")
-                      es.jccm.sescam.silvia.domain.proyecto.ConocimientoTecnico conocimientoTecnico,
-                      @JsonProperty("necesidadesAcceso")
-                      es.jccm.sescam.silvia.domain.proyecto.NecesidadesAcceso necesidadesAcceso,
-                      @JsonProperty("necesidadesHerramientas")
-                      es.jccm.sescam.silvia.domain.proyecto.NecesidadesHerramientas necesidadesHerramientas) {
-        }
-
         @JsonIgnore
         public java.util.List<AsignacionProyecto> getAsignaciones() {
             return null;
@@ -183,34 +151,14 @@ public class ApplicationServiceConfig {
     }
 
     abstract static class ConocimientoNegocioMixin {
-        @JsonCreator
-        ConocimientoNegocioMixin(@JsonProperty("urlTaiga") String urlTaiga,
-                                 @JsonProperty("urlAtispedia") String urlAtispedia,
-                                 @JsonProperty("gestoresDocumentales") java.util.List<String> gestoresDocumentales) {
-        }
     }
 
     abstract static class ConocimientoTecnicoMixin {
-        @JsonCreator
-        ConocimientoTecnicoMixin(@JsonProperty("lenguajes") java.util.List<String> lenguajes,
-                                 @JsonProperty("frameworks") java.util.List<String> frameworks,
-                                 @JsonProperty("baseDatos") String baseDatos) {
-        }
     }
 
     abstract static class NecesidadesAccesoMixin {
-        @JsonCreator
-        NecesidadesAccesoMixin(@JsonProperty("accesos") java.util.List<String> accesos,
-                               @JsonProperty("gruposFuncionales") java.util.List<String> gruposFuncionales) {
-        }
     }
 
     abstract static class NecesidadesHerramientasMixin {
-        @JsonCreator
-        NecesidadesHerramientasMixin(@JsonProperty("ide") String ide,
-                                     @JsonProperty("gestorProyecto") String gestorProyecto,
-                                     @JsonProperty("configuracionMaven") String configuracionMaven,
-                                     @JsonProperty("visorBaseDatos") String visorBaseDatos) {
-        }
     }
 }

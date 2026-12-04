@@ -134,8 +134,7 @@ El test de integración `ControllersSmokeIntegrationTest` recorre el ciclo CRUD 
 ### 3.2. Identificadores
 
 - Los identificadores son enteros de 64 bits (`Long`), generados por la base de datos con `GenerationType.IDENTITY`.
-- **El ID no forma parte de las respuestas de `GET`**: los objetos de dominio no modelan el identificador. Solo el `POST` devuelve el ID generado.
-- Los clientes deben conservar el ID devuelto por el `POST` para poder usar `GET /{id}`, `PUT` y `DELETE`.
+- Los objetos devueltos por `GET` incluyen su campo `id`. El `POST` devuelve el identificador generado como número JSON.
 - No existen endpoints de búsqueda por nombre, filtros, ordenación ni paginación. Los listados devuelven todos los registros.
 
 ### 3.3. Respuesta de creación
@@ -162,13 +161,14 @@ Content-Type: application/json
 
 `DELETE /{id}` devuelve `204 No Content` si el recurso existía. Si el ID no existe, la implementación actual de Spring Data JPA **ignora la operación y también devuelve `204`**, por lo que el borrado es idempotente en la práctica.
 
-### 3.6. Sin validación declarativa
+### 3.6. Validación declarativa
 
-No hay anotaciones `@Valid`, `@NotNull`, `@Size` ni similares en los controladores ni en los objetos de dominio. Esto implica:
+Los controladores validan el cuerpo con `@Valid` y los objetos de dominio usan `@NotBlank`, `@NotNull` y `@Size`. Esto implica:
 
-- Un JSON con campos ausentes puede crear un recurso con valores `null`.
-- Un JSON mal formado o sin cuerpo acaba en el manejador genérico y devuelve `500`.
-- El código `400` del contrato OpenAPI solo se produce si el código lanza explícitamente `IllegalArgumentException`.
+- Los campos obligatorios ausentes o vacíos devuelven `400 Bad Request` con `error: "Validacion fallida"`.
+- Un JSON mal formado o un cuerpo vacío devuelve `400 Bad Request` con `error: "Solicitud invalida"`.
+- Las relaciones obligatorias deben indicarse con su `id` (por ejemplo, `"empresa": {"id": 1}`). Si el `id` no existe, el adaptador devuelve `400`.
+- Los errores de integridad de la base de datos se traducen a `409 Conflict`.
 
 ### 3.7. CORS
 
@@ -386,14 +386,27 @@ Respuesta:
 
 ```json
 {
+  "id": 1,
   "sistemaOperativo": "Windows",
   "versionSO": "11 Pro",
-  "frameworksInstalados": [],
+  "frameworksInstalados": [
+    {
+      "id": 1,
+      "nombre": "Spring Boot",
+      "version": "3.5.6",
+      "puestoTrabajo": {
+        "id": 1,
+        "sistemaOperativo": "Windows",
+        "versionSO": "11 Pro",
+        "ip": "10.0.0.15"
+      }
+    }
+  ],
   "ip": "10.0.0.15"
 }
 ```
 
-**Limitación importante:** `frameworksInstalados` se acepta en la petición, pero la entidad JPA lo marca como `@Transient`. **No se persiste ni se recupera**; el `GET` devuelve siempre `[]`. Los frameworks deben gestionarse con `/api/frameworks-instalados`, aunque actualmente no existe un endpoint para asociarlos a un puesto.
+**Persistencia:** `frameworksInstalados` se guarda en la tabla `framework_instalado` con el `puesto_trabajo_id` del puesto. Los frameworks también se pueden gestionar con `/api/frameworks-instalados`, indicando siempre `puestoTrabajo.id`.
 
 ---
 
@@ -403,7 +416,7 @@ Respuesta:
 
 | Método | Ruta | Acción | Éxito |
 |---|---|---|---|
-| `POST` | `/api/frameworks-instalados` | Crear framework | **No operativo**: responde `500` |
+| `POST` | `/api/frameworks-instalados` | Crear framework | `201` + ID |
 | `GET` | `/api/frameworks-instalados` | Listar frameworks | `200` + array |
 | `GET` | `/api/frameworks-instalados/{id}` | Obtener framework | `200` + objeto / `404` |
 | `GET` | `/api/frameworks-instalados/{id}/exists` | Comprobar existencia | `200` + booleano |
@@ -414,6 +427,7 @@ Respuesta:
 
 | Campo | Tipo | Notas |
 |---|---|---|
+| `puestoTrabajo` | `PuestoTrabajo` | Obligatorio; basta con `{"id": <id>}` |
 | `nombre` | `string` | Nombre del framework |
 | `version` | `string` | Versión |
 
@@ -422,7 +436,10 @@ Respuesta:
 ```json
 {
   "nombre": "Spring Boot",
-  "version": "3.5.6"
+  "version": "3.5.6",
+  "puestoTrabajo": {
+    "id": 1
+  }
 }
 ```
 
@@ -430,12 +447,19 @@ Respuesta:
 
 ```json
 {
+  "id": 1,
   "nombre": "Spring Boot",
-  "version": "3.5.6"
+  "version": "3.5.6",
+  "puestoTrabajo": {
+    "id": 1,
+    "sistemaOperativo": "Windows",
+    "versionSO": "11 Pro",
+    "ip": "10.0.0.15"
+  }
 }
 ```
 
-**Limitación:** la tabla `framework_instalado` exige `puesto_trabajo_id NOT NULL`, pero el dominio y el JSON no permiten indicar el puesto. Por eso `POST /api/frameworks-instalados` responde `500 Internal Server Error`. Este recurso se puede consultar y borrar, pero no crear desde la API.
+**Validación:** `puestoTrabajo.id` es obligatorio y debe existir; en caso contrario la API devuelve `400`. Los frameworks creados desde `/api/puestos-trabajo` se asocian automáticamente al puesto.
 
 ---
 
@@ -456,10 +480,10 @@ Respuesta:
 
 | Campo | Tipo | Notas |
 |---|---|---|
-| `nombre` | `string` | Nombre de la persona |
-| `empresa` | `Empresa` | Objeto anidado; ver limitación |
-| `puestoTrabajo` | `PuestoTrabajo` | Objeto anidado; ver limitación |
-| `accesos` | `AccesoSistema[]` | Lista; ver limitación |
+| `nombre` | `string` | Obligatorio |
+| `empresa` | `Empresa` | Obligatorio; basta con `{"id": <id>}` |
+| `puestoTrabajo` | `PuestoTrabajo` | Obligatorio; basta con `{"id": <id>}` |
+| `accesos` | `AccesoSistema[]` | Opcional; los accesos sin `id` se asocian automáticamente a la persona |
 
 **Crear:**
 
@@ -467,13 +491,10 @@ Respuesta:
 {
   "nombre": "Ana Pérez",
   "empresa": {
-    "nombre": "Acme S.L."
+    "id": 1
   },
   "puestoTrabajo": {
-    "sistemaOperativo": "Windows",
-    "versionSO": "11 Pro",
-    "frameworksInstalados": [],
-    "ip": "10.0.0.15"
+    "id": 1
   },
   "accesos": [
     {
@@ -488,14 +509,34 @@ Respuesta:
 
 ```json
 {
+  "id": 1,
   "nombre": "Ana Pérez",
-  "empresa": null,
-  "puestoTrabajo": null,
-  "accesos": []
+  "empresa": {
+    "id": 1,
+    "nombre": "Acme S.L."
+  },
+  "puestoTrabajo": {
+    "id": 1,
+    "sistemaOperativo": "Windows",
+    "versionSO": "11 Pro",
+    "frameworksInstalados": [],
+    "ip": "10.0.0.15"
+  },
+  "accesos": [
+    {
+      "id": 1,
+      "sistema": "SMAX",
+      "grupoFuncional": "Desarrollo",
+      "persona": {
+        "id": 1,
+        "nombre": "Ana Pérez"
+      }
+    }
+  ]
 }
 ```
 
-**Limitación importante:** el mapper de persistencia **solo guarda `nombre`**. Las relaciones `empresa` y `puestoTrabajo` se almacenan como FKs escalares, pero el mapper no las rellena; `accesos` y `asignaciones` son `@Transient`. Por tanto, los objetos anidados se aceptan en el JSON pero **no se persisten ni se devuelven**. El campo `asignaciones` se omite en las respuestas por `@JsonIgnore`.
+**Persistencia:** `empresa_id` y `puesto_trabajo_id` son obligatorios. Los accesos anidados se guardan en `acceso_sistema` y se devuelven en el `GET`. Las asignaciones se gestionan con `/api/asignaciones-proyecto` y se omiten en la respuesta de persona para evitar ciclos.
 
 ---
 
@@ -516,6 +557,7 @@ Respuesta:
 
 | Campo | Tipo | Notas |
 |---|---|---|
+| `persona` | `Persona` | Obligatorio; basta con `{"id": <id>}` |
 | `sistema` | `string` | Sistema al que se accede (SMAX, LDAP, VPN, etc.) |
 | `grupoFuncional` | `string` | Grupo funcional asociado |
 
@@ -524,7 +566,10 @@ Respuesta:
 ```json
 {
   "sistema": "SMAX",
-  "grupoFuncional": "Desarrollo"
+  "grupoFuncional": "Desarrollo",
+  "persona": {
+    "id": 1
+  }
 }
 ```
 
@@ -532,12 +577,17 @@ Respuesta:
 
 ```json
 {
+  "id": 1,
   "sistema": "SMAX",
-  "grupoFuncional": "Desarrollo"
+  "grupoFuncional": "Desarrollo",
+  "persona": {
+    "id": 1,
+    "nombre": "Ana Pérez"
+  }
 }
 ```
 
-**Limitación:** la tabla tiene `persona_id`, pero el JSON no lo expone y el mapper lo deja a `null`. El acceso se guarda como registro independiente, sin vínculo con una persona.
+**Validación:** `persona.id` es obligatorio y debe existir; en caso contrario la API devuelve `400`.
 
 ---
 
@@ -558,18 +608,18 @@ Respuesta:
 
 | Campo | Tipo | Notas |
 |---|---|---|
-| `persona` | `Persona` | Persona asignada |
-| `proyecto` | `Proyecto` | Proyecto asignado |
+| `persona` | `Persona` | Obligatorio; basta con `{"id": <id>}` |
+| `proyecto` | `Proyecto` | Obligatorio; basta con `{"id": <id>}` |
 
 **Crear:**
 
 ```json
 {
   "persona": {
-    "nombre": "Ana Pérez"
+    "id": 1
   },
   "proyecto": {
-    "nombre": "Portal Silvia"
+    "id": 1
   }
 }
 ```
@@ -578,23 +628,19 @@ Respuesta:
 
 ```json
 {
+  "id": 1,
   "persona": {
-    "nombre": null,
-    "empresa": null,
-    "puestoTrabajo": null,
-    "accesos": []
+    "id": 1,
+    "nombre": "Ana Pérez"
   },
   "proyecto": {
-    "nombre": null,
-    "conocimientoNegocio": null,
-    "conocimientoTecnico": null,
-    "necesidadesAcceso": null,
-    "necesidadesHerramientas": null
+    "id": 1,
+    "nombre": "Portal Silvia"
   }
 }
 ```
 
-**Limitación importante:** la entidad solo persiste `persona_id` y `proyecto_id`, pero el dominio no modela esos IDs y el mapper los deja a `null`. El `POST` crea una fila vacía (solo con su propio `id`) y el `GET` devuelve objetos anidados vacíos. **La relación persona–proyecto no queda realmente almacenada.** Es una limitación conocida y documentada en el propio test de integración.
+**Validación:** `persona.id` y `proyecto.id` son obligatorios y deben existir; en caso contrario la API devuelve `400`.
 
 ---
 
@@ -615,11 +661,11 @@ Respuesta:
 
 | Campo | Tipo | Notas |
 |---|---|---|
-| `nombre` | `string` | Nombre del proyecto |
-| `conocimientoNegocio` | `ConocimientoNegocio` | Objeto anidado; ver limitación |
-| `conocimientoTecnico` | `ConocimientoTecnico` | Objeto anidado; ver limitación |
-| `necesidadesAcceso` | `NecesidadesAcceso` | Objeto anidado; ver limitación |
-| `necesidadesHerramientas` | `NecesidadesHerramientas` | Objeto anidado; ver limitación |
+| `nombre` | `string` | Obligatorio |
+| `conocimientoNegocio` | `ConocimientoNegocio` | Obligatorio; `{"id": <id>}` o un objeto completo sin `id` |
+| `conocimientoTecnico` | `ConocimientoTecnico` | Obligatorio; `{"id": <id>}` o un objeto completo sin `id` |
+| `necesidadesAcceso` | `NecesidadesAcceso` | Obligatorio; `{"id": <id>}` o un objeto completo sin `id` |
+| `necesidadesHerramientas` | `NecesidadesHerramientas` | Obligatorio; `{"id": <id>}` o un objeto completo sin `id` |
 
 **Crear:**
 
@@ -664,15 +710,47 @@ Respuesta:
 
 ```json
 {
+  "id": 1,
   "nombre": "Portal Silvia",
-  "conocimientoNegocio": null,
-  "conocimientoTecnico": null,
-  "necesidadesAcceso": null,
-  "necesidadesHerramientas": null
+  "conocimientoNegocio": {
+    "id": 1,
+    "urlTaiga": "https://taiga.example.com/proyecto",
+    "urlAtispedia": "https://atispedia.example.com/proyecto",
+    "gestoresDocumentales": [
+      "SharePoint"
+    ]
+  },
+  "conocimientoTecnico": {
+    "id": 1,
+    "lenguajes": [
+      "Java"
+    ],
+    "frameworks": [
+      "Spring Boot"
+    ],
+    "baseDatos": "PostgreSQL"
+  },
+  "necesidadesAcceso": {
+    "id": 1,
+    "accesos": [
+      "VPN",
+      "GitLab"
+    ],
+    "gruposFuncionales": [
+      "Desarrollo"
+    ]
+  },
+  "necesidadesHerramientas": {
+    "id": 1,
+    "ide": "IntelliJ IDEA",
+    "gestorProyecto": "Jira",
+    "configuracionMaven": "Maven",
+    "visorBaseDatos": "DBeaver"
+  }
 }
 ```
 
-**Limitación importante:** el mapper **solo persiste `nombre`**. Las cuatro relaciones se guardan como FKs escalares (`conocimiento_negocio_id`, `conocimiento_tecnico_id`, `necesidades_acceso_id`, `necesidades_herramientas_id`), pero el mapper no las rellena. Los objetos anidados se aceptan pero no se guardan ni se recuperan. El campo `asignaciones` se omite en las respuestas.
+**Persistencia:** las cuatro relaciones se guardan como FKs (`conocimiento_negocio_id`, `conocimiento_tecnico_id`, `necesidades_acceso_id`, `necesidades_herramientas_id`) y se devuelven en el `GET`. Si se envía un objeto completo sin `id`, se crea el recurso relacionado; si se envía `{id}`, debe existir. Las asignaciones se gestionan con `/api/asignaciones-proyecto` y se omiten en la respuesta del proyecto.
 
 ---
 
@@ -914,9 +992,10 @@ Todos los errores controlados usan el mismo objeto:
 | `200 OK` | `GET` correcto | Recurso, array o booleano |
 | `201 Created` | `POST` correcto | ID numérico |
 | `204 No Content` | `PUT` o `DELETE` correctos | Vacío |
-| `400 Bad Request` | `IllegalArgumentException` lanzada por el código | `ApiError` |
+| `400 Bad Request` | Validación, JSON mal formado, cuerpo ausente, `id` de ruta no numérico o relación inexistente | `ApiError` |
 | `404 Not Found` | `GET /{id}` o `PUT /{id}` sobre un ID inexistente | `ApiError` |
-| `500 Internal Server Error` | Error no controlado, JSON mal formado, cuerpo ausente, ID no numérico… | `ApiError` |
+| `409 Conflict` | Violación de integridad de la base de datos | `ApiError` |
+| `500 Internal Server Error` | Error no controlado | `ApiError` |
 
 ### 6.3. Ejemplos de error
 
@@ -957,8 +1036,28 @@ Content-Type: application/json
 
 ```json
 {
-  "error": "Error interno del servidor",
-  "mensaje": "..."
+  "error": "Solicitud invalida",
+  "mensaje": "El cuerpo JSON no es valido o esta vacio"
+}
+```
+
+**Relación inexistente:**
+
+```http
+POST /api/frameworks-instalados
+Content-Type: application/json
+
+{
+  "nombre": "Spring Boot",
+  "version": "3.5.6",
+  "puestoTrabajo": { "id": 999 }
+}
+```
+
+```json
+{
+  "error": "Solicitud invalida",
+  "mensaje": "No existe el puesto de trabajo con id: 999"
 }
 ```
 
@@ -970,12 +1069,12 @@ GET /api/empresas/abc
 
 ```json
 {
-  "error": "Error interno del servidor",
-  "mensaje": "..."
+  "error": "Solicitud invalida",
+  "mensaje": "El identificador de la ruta no es valido"
 }
 ```
 
-> Para clientes robustos, trata cualquier `5xx` como error inesperado y no asumas que el cuerpo de error siempre tendrá un `mensaje` no nulo.
+> Los errores `5xx` quedan reservados para fallos no controlados. No se usan para validaciones ni para cuerpos JSON inválidos.
 
 ---
 
@@ -983,20 +1082,15 @@ GET /api/empresas/abc
 
 Estas limitaciones se derivan del código actual y son importantes antes de integrar un cliente:
 
-1. **Los `GET` no devuelven el ID.** Solo el `POST` lo devuelve. Guarda el ID en el cliente.
-2. **Las relaciones anidadas no se persisten.** `Persona.empresa`, `Persona.puestoTrabajo`, `Proyecto.conocimientoNegocio`, `Proyecto.conocimientoTecnico`, `Proyecto.necesidadesAcceso`, `Proyecto.necesidadesHerramientas` y `AsignacionProyecto.persona/proyecto` se aceptan en el JSON, pero el mapper las descarta o las guarda como FKs nulas.
-3. **`PuestoTrabajo.frameworksInstalados` es `@Transient`.** Se acepta pero no se guarda; el `GET` devuelve `[]`.
-4. **`AsignacionProyecto` crea registros sin relación real.** La fila solo tiene su propio `id`; `persona_id` y `proyecto_id` quedan a `null`.
-5. **`AccesoSistema` no se asocia a una persona.** `persona_id` queda a `null`.
-6. **`FrameworkInstalado` no se puede crear.** `puesto_trabajo_id` es `NOT NULL` y la API no puede indicarlo, así que el `POST` responde `500`.
-7. **No hay validación declarativa.** Los campos pueden ser `null`; el `400` del contrato OpenAPI no cubre todos los casos.
-8. **No hay autenticación, autorización ni CORS.**
-9. **No hay paginación, filtros, búsqueda ni ordenación.** Los listados devuelven todo.
-10. **`DELETE` de un ID inexistente devuelve `204`**, no `404`, aunque el contrato OpenAPI documente `404`.
-11. **La cabecera `Location` es relativa** (`/{id}`), no una URL completa.
-12. **`PUT` es reemplazo completo**, no actualización parcial.
-13. **El esquema de base de datos no se crea automáticamente** (`ddl-auto=validate`). Debe existir antes de arrancar.
-14. **El recurso se llama `/api/conocimientos-tecnico`** (singular), no `/api/conocimientos-tecnicos`.
+1. **No hay autenticación, autorización ni CORS.**
+2. **No hay paginación, filtros, búsqueda ni ordenación.** Los listados devuelven todo.
+3. **`DELETE` de un ID inexistente devuelve `204`**, no `404`, aunque el contrato OpenAPI documente `404`.
+4. **La cabecera `Location` es relativa** (`/{id}`), no una URL completa.
+5. **`PUT` es reemplazo completo**, no actualización parcial.
+6. **El esquema de base de datos no se crea automáticamente** (`ddl-auto=validate`). Debe existir antes de arrancar.
+7. **El recurso se llama `/api/conocimientos-tecnico`** (singular), no `/api/conocimientos-tecnicos`.
+8. **Las asignaciones se omiten en las respuestas de persona y proyecto** para evitar ciclos; se consultan en `/api/asignaciones-proyecto`.
+9. **Las relaciones de persona, acceso, framework y asignación se indican con `id`.** No se crean automáticamente desde esos cuerpos; solo el proyecto puede crear sus cuatro objetos relacionados si se envían completos sin `id`.
 
 ---
 
@@ -1151,7 +1245,7 @@ proyecto 1 ─── 1 necesidades_acceso
 proyecto 1 ─── 1 necesidades_herramientas
 ```
 
-> Las relaciones están definidas en el esquema, pero la API actual **no las rellena** en la mayoría de los casos (ver sección 7).
+> Estas relaciones se persisten mediante las claves foráneas del esquema. Las relaciones obligatorias se validan en los adaptadores y devuelven `400` si el `id` referenciado no existe.
 
 ---
 

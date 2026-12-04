@@ -23,13 +23,13 @@ public class PuestoTrabajoEntity {
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "sistema_operativo")
+    @Column(name = "sistema_operativo", nullable = false)
     private String sistemaOperativo;
 
-    @Column(name = "version_so")
+    @Column(name = "version_so", nullable = false)
     private String versionSO;
 
-    @Column(name = "ip")
+    @Column(name = "ip", nullable = false)
     private String ip;
 
     /**

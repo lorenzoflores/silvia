@@ -22,13 +22,13 @@ public class AccesoSistemaEntity {
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "persona_id")
+    @Column(name = "persona_id", nullable = false)
     private Long personaId;
 
-    @Column(name = "sistema")
+    @Column(name = "sistema", nullable = false)
     private String sistema;
 
-    @Column(name = "grupo_funcional")
+    @Column(name = "grupo_funcional", nullable = false)
     private String grupoFuncional;
 
     public Long getId() {

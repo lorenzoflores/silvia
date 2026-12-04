@@ -23,13 +23,13 @@ public class FrameworkInstaladoEntity {
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "puesto_trabajo_id")
+    @Column(name = "puesto_trabajo_id", nullable = false)
     private Long puestoTrabajoId;
 
-    @Column(name = "nombre")
+    @Column(name = "nombre", nullable = false)
     private String nombre;
 
-    @Column(name = "version")
+    @Column(name = "version", nullable = false)
     private String version;
 
     public Long getId() {

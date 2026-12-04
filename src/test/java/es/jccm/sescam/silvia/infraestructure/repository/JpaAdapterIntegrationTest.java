@@ -102,44 +102,49 @@ class JpaAdapterIntegrationTest {
     @Test
     @DisplayName("JpaFrameworkInstaladoRepositoryAdapter: crear/leer/listar/existe/actualizar/eliminar")
     void frameworkInstalado() {
+        PuestoTrabajo puesto = crearPuesto("Linux framework");
         verificarCrud(frameworkInstaladoAdapter,
-                new FrameworkInstalado("Spring Boot", "3.5"),
-                new FrameworkInstalado("Quarkus", "3.0"), "framework_instalado");
+                new FrameworkInstalado(puesto, "Spring Boot", "3.5"),
+                new FrameworkInstalado(puesto, "Quarkus", "3.0"), "framework_instalado");
     }
 
     @Test
     @DisplayName("JpaPersonaRepositoryAdapter: crear/leer/listar/existe/actualizar/eliminar")
     void persona() {
-        verificarCrud(personaAdapter, new Persona("Persona adapter", null, null),
-                new Persona("Persona adapter UPD", null, null), "persona");
+        Empresa empresa = crearEmpresa("Empresa persona");
+        PuestoTrabajo puesto = crearPuesto("Linux persona");
+        verificarCrud(personaAdapter, new Persona("Persona adapter", empresa, puesto),
+                new Persona("Persona adapter UPD", empresa, puesto), "persona");
     }
 
     @Test
     @DisplayName("JpaAccesoSistemaRepositoryAdapter: crear/leer/listar/existe/actualizar/eliminar")
     void accesoSistema() {
+        Persona persona = crearPersona("Persona acceso");
         verificarCrud(accesoSistemaAdapter,
-                new es.jccm.sescam.silvia.domain.persona.AccesoSistema("SMAX", "Desarrollo"),
-                new es.jccm.sescam.silvia.domain.persona.AccesoSistema("LDAP", "Operaciones"),
+                new es.jccm.sescam.silvia.domain.persona.AccesoSistema(persona, "SMAX", "Desarrollo"),
+                new es.jccm.sescam.silvia.domain.persona.AccesoSistema(persona, "LDAP", "Operaciones"),
                 "acceso_sistema");
     }
 
     @Test
     @DisplayName("JpaAsignacionProyectoRepositoryAdapter: crear/leer/listar/existe/actualizar/eliminar")
     void asignacionProyecto() {
+        Persona persona = crearPersona("Persona asignacion");
+        Proyecto proyecto = crearProyecto("Proyecto asignacion");
+        Persona personaUpd = crearPersona("Persona asignacion UPD");
+        Proyecto proyectoUpd = crearProyecto("Proyecto asignacion UPD");
         verificarCrud(asignacionProyectoAdapter,
-                new AsignacionProyecto(new Persona("Persona", null, null),
-                        new Proyecto("Proyecto", null, null, null, null)),
-                new AsignacionProyecto(new Persona("Persona UPD", null, null),
-                        new Proyecto("Proyecto UPD", null, null, null, null)),
+                new AsignacionProyecto(persona, proyecto),
+                new AsignacionProyecto(personaUpd, proyectoUpd),
                 "asignacion_proyecto");
     }
 
     @Test
     @DisplayName("JpaProyectoRepositoryAdapter: crear/leer/listar/existe/actualizar/eliminar")
     void proyecto() {
-        verificarCrud(proyectoAdapter,
-                new Proyecto("Proyecto adapter", null, null, null, null),
-                new Proyecto("Proyecto adapter UPD", null, null, null, null), "proyecto");
+        verificarCrud(proyectoAdapter, crearProyecto("Proyecto adapter"),
+                crearProyecto("Proyecto adapter UPD"), "proyecto");
     }
 
     @Test
@@ -184,7 +189,10 @@ class JpaAdapterIntegrationTest {
     void operacionesEspecificasDePersonaYProyecto() {
         String sufijo = UUID.randomUUID().toString().substring(0, 8);
 
-        Persona personaGuardada = personaAdapter.save(new Persona("Persona " + sufijo, null, null));
+        Empresa empresa = crearEmpresa("Empresa " + sufijo);
+        PuestoTrabajo puesto = crearPuesto("Linux " + sufijo);
+        Persona personaGuardada = personaAdapter.save(
+                new Persona("Persona " + sufijo, empresa, puesto));
         entityManager.flush();
         assertNotNull(personaGuardada);
         Optional<Persona> encontrada = personaAdapter.findByNombre("Persona " + sufijo);
@@ -192,13 +200,52 @@ class JpaAdapterIntegrationTest {
         assertTrue(personaAdapter.findAll().stream()
                 .anyMatch(p -> ("Persona " + sufijo).equals(p.getNombre())));
 
-        Proyecto proyectoGuardado = proyectoAdapter.save(
-                new Proyecto("Proyecto " + sufijo, null, null, null, null));
+        Proyecto proyectoGuardado = proyectoAdapter.save(nuevoProyecto("Proyecto " + sufijo));
         entityManager.flush();
         assertNotNull(proyectoGuardado);
         assertTrue(proyectoAdapter.findByNombre("Proyecto " + sufijo).isPresent());
         assertTrue(proyectoAdapter.findAll().stream()
                 .anyMatch(p -> ("Proyecto " + sufijo).equals(p.getNombre())));
+    }
+
+    private Empresa crearEmpresa(String nombre) {
+        Long id = empresaAdapter.crear(new Empresa(nombre));
+        return empresaAdapter.leer(id).orElseThrow();
+    }
+
+    private PuestoTrabajo crearPuesto(String sistemaOperativo) {
+        Long id = puestoTrabajoAdapter.crear(new PuestoTrabajo(sistemaOperativo,
+                "1.0", List.of(), "10.10.10.10"));
+        return puestoTrabajoAdapter.leer(id).orElseThrow();
+    }
+
+    private Persona crearPersona(String nombre) {
+        return personaAdapter.save(new Persona(nombre,
+                crearEmpresa("Empresa " + nombre), crearPuesto("Linux " + nombre)));
+    }
+
+    private Proyecto crearProyecto(String nombre) {
+        Long id = proyectoAdapter.crear(nuevoProyecto(nombre));
+        return proyectoAdapter.leer(id).orElseThrow();
+    }
+
+    private Proyecto nuevoProyecto(String nombre) {
+        ConocimientoNegocio negocio = new ConocimientoNegocio(
+                "https://taiga/" + nombre, "https://atispedia/" + nombre, List.of("Gestor"));
+        negocio.setId(conocimientoNegocioAdapter.crear(negocio));
+
+        ConocimientoTecnico tecnico = new ConocimientoTecnico(
+                List.of("Java"), List.of("Spring"), "PostgreSQL");
+        tecnico.setId(conocimientoTecnicoAdapter.crear(tecnico));
+
+        NecesidadesAcceso acceso = new NecesidadesAcceso(List.of("VPN"), List.of("Desarrollo"));
+        acceso.setId(necesidadesAccesoAdapter.crear(acceso));
+
+        NecesidadesHerramientas herramientas = new NecesidadesHerramientas(
+                "IntelliJ", "GitLab", "Maven", "DBeaver");
+        herramientas.setId(necesidadesHerramientasAdapter.crear(herramientas));
+
+        return new Proyecto(nombre, negocio, tecnico, acceso, herramientas);
     }
 
     /** Ejercita las seis operaciones del puerto CRUD y comprueba las filas en H2. */

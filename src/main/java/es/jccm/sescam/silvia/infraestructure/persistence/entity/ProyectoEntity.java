@@ -27,19 +27,19 @@ public class ProyectoEntity {
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "nombre")
+    @Column(name = "nombre", nullable = false)
     private String nombre;
 
-    @Column(name = "conocimiento_negocio_id")
+    @Column(name = "conocimiento_negocio_id", nullable = false)
     private Long conocimientoNegocioId;
 
-    @Column(name = "conocimiento_tecnico_id")
+    @Column(name = "conocimiento_tecnico_id", nullable = false)
     private Long conocimientoTecnicoId;
 
-    @Column(name = "necesidades_acceso_id")
+    @Column(name = "necesidades_acceso_id", nullable = false)
     private Long necesidadesAccesoId;
 
-    @Column(name = "necesidades_herramientas_id")
+    @Column(name = "necesidades_herramientas_id", nullable = false)
     private Long necesidadesHerramientasId;
 
     /** Las asignaciones se persisten en su propia tabla/adaptador. */
