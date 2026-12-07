@@ -95,12 +95,14 @@ public class JpaAsignacionProyectoRepositoryAdapter
     }
 
     private AsignacionProyecto toDomain(AsignacionProyectoEntity entity) {
-        Persona persona = personaRepository.findById(entity.getPersonaId())
-                .map(this::toDomainShallow)
-                .orElse(null);
-        Proyecto proyecto = proyectoRepository.findById(entity.getProyectoId())
-                .map(this::toDomainShallow)
-                .orElse(null);
+        Persona persona = entity.getPersonaId() == null ? null
+                : personaRepository.findById(entity.getPersonaId())
+                        .map(this::toDomainShallow)
+                        .orElse(null);
+        Proyecto proyecto = entity.getProyectoId() == null ? null
+                : proyectoRepository.findById(entity.getProyectoId())
+                        .map(this::toDomainShallow)
+                        .orElse(null);
         return DomainMapper.toDomain(entity, persona, proyecto);
     }
 

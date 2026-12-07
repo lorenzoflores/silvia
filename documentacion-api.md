@@ -172,7 +172,9 @@ Los controladores validan el cuerpo con `@Valid` y los objetos de dominio usan `
 
 ### 3.7. CORS
 
-No hay configuración de CORS (`@CrossOrigin`, `WebMvcConfigurer` o similar). Un navegador en otro origen no podrá llamar a la API sin añadir configuración o un proxy.
+La API configura CORS para que el frontend Angular pueda consumirla desde otro origen. Por defecto se permiten `http://localhost:4200` y `http://127.0.0.1:4200`, con los métodos `GET`, `POST`, `PUT`, `DELETE` y `OPTIONS`. La lista se puede sobrescribir con la variable de entorno `CORS_ALLOWED_ORIGINS` (orígenes separados por comas).
+
+La configuración está en `WebConfig` y expone la cabecera `Location` para que el cliente pueda leer el identificador devuelto por el `POST`. En producción se recomienda servir frontend y API bajo el mismo origen mediante un proxy inverso; CORS solo es necesario cuando se usan orígenes distintos.
 
 ---
 
@@ -212,6 +214,7 @@ Respuesta:
 ```json
 [
   {
+    "id": 1,
     "nombre": "Acme S.L."
   }
 ]
@@ -227,6 +230,7 @@ Respuesta:
 
 ```json
 {
+  "id": 1,
   "nombre": "Acme S.L."
 }
 ```
@@ -336,6 +340,7 @@ Respuesta:
 
 ```json
 {
+  "id": 1,
   "nombre": "Acme S.L."
 }
 ```
@@ -792,6 +797,7 @@ Respuesta:
 
 ```json
 {
+  "id": 1,
   "urlTaiga": "https://taiga.example.com/proyecto",
   "urlAtispedia": "https://atispedia.example.com/proyecto",
   "gestoresDocumentales": [
@@ -846,6 +852,7 @@ Respuesta:
 
 ```json
 {
+  "id": 1,
   "lenguajes": [
     "Java",
     "TypeScript"
@@ -902,6 +909,7 @@ Respuesta:
 
 ```json
 {
+  "id": 1,
   "accesos": [
     "VPN",
     "GitLab",
@@ -955,6 +963,7 @@ Respuesta:
 
 ```json
 {
+  "id": 1,
   "ide": "IntelliJ IDEA",
   "gestorProyecto": "Jira",
   "configuracionMaven": "Maven",
@@ -1082,11 +1091,11 @@ GET /api/empresas/abc
 
 Estas limitaciones se derivan del código actual y son importantes antes de integrar un cliente:
 
-1. **No hay autenticación, autorización ni CORS.**
+1. **No hay autenticación ni autorización.** CORS sí está configurado para el frontend local (ver sección 3.7). El frontend incluye un selector de rol admin/cliente, pero es solo de interfaz y no protege la API.
 2. **No hay paginación, filtros, búsqueda ni ordenación.** Los listados devuelven todo.
-3. **`DELETE` de un ID inexistente devuelve `204`**, no `404`, aunque el contrato OpenAPI documente `404`.
+3. **`DELETE` de un ID inexistente devuelve `204`**, no `404` (comportamiento idempotente de Spring Data JPA).
 4. **La cabecera `Location` es relativa** (`/{id}`), no una URL completa.
-5. **`PUT` es reemplazo completo**, no actualización parcial.
+5. **`PUT` reemplaza los campos escalares y las relaciones directas**, pero no gestiona colecciones anidadas: en `personas`, los `accesos` y `asignaciones` no se actualizan desde el `PUT` de la persona.
 6. **El esquema de base de datos no se crea automáticamente** (`ddl-auto=validate`). Debe existir antes de arrancar.
 7. **El recurso se llama `/api/conocimientos-tecnico`** (singular), no `/api/conocimientos-tecnicos`.
 8. **Las asignaciones se omiten en las respuestas de persona y proyecto** para evitar ciclos; se consultan en `/api/asignaciones-proyecto`.

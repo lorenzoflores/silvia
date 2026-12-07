@@ -82,9 +82,10 @@ public class JpaFrameworkInstaladoRepositoryAdapter
     }
 
     private FrameworkInstalado toDomain(FrameworkInstaladoEntity entity) {
-        PuestoTrabajo puesto = puestoTrabajoRepository.findById(entity.getPuestoTrabajoId())
-                .map(this::toDomainShallow)
-                .orElse(null);
+        PuestoTrabajo puesto = entity.getPuestoTrabajoId() == null ? null
+                : puestoTrabajoRepository.findById(entity.getPuestoTrabajoId())
+                        .map(this::toDomainShallow)
+                        .orElse(null);
         return DomainMapper.toDomain(entity, puesto);
     }
 

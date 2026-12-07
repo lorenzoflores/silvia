@@ -100,8 +100,6 @@ paths:
       responses:
         '204':
           $ref: '#/components/responses/NoContent'
-        '404':
-          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/empresas/{id}/exists:
@@ -203,8 +201,6 @@ paths:
       responses:
         '204':
           $ref: '#/components/responses/NoContent'
-        '404':
-          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/puestos-trabajo/{id}/exists:
@@ -306,8 +302,6 @@ paths:
       responses:
         '204':
           $ref: '#/components/responses/NoContent'
-        '404':
-          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/frameworks-instalados/{id}/exists:
@@ -409,8 +403,6 @@ paths:
       responses:
         '204':
           $ref: '#/components/responses/NoContent'
-        '404':
-          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/personas/{id}/exists:
@@ -512,8 +504,6 @@ paths:
       responses:
         '204':
           $ref: '#/components/responses/NoContent'
-        '404':
-          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/accesos-sistema/{id}/exists:
@@ -615,8 +605,6 @@ paths:
       responses:
         '204':
           $ref: '#/components/responses/NoContent'
-        '404':
-          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/asignaciones-proyecto/{id}/exists:
@@ -718,8 +706,6 @@ paths:
       responses:
         '204':
           $ref: '#/components/responses/NoContent'
-        '404':
-          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/proyectos/{id}/exists:
@@ -821,8 +807,6 @@ paths:
       responses:
         '204':
           $ref: '#/components/responses/NoContent'
-        '404':
-          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/conocimientos-negocio/{id}/exists:
@@ -924,8 +908,6 @@ paths:
       responses:
         '204':
           $ref: '#/components/responses/NoContent'
-        '404':
-          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/conocimientos-tecnico/{id}/exists:
@@ -1027,8 +1009,6 @@ paths:
       responses:
         '204':
           $ref: '#/components/responses/NoContent'
-        '404':
-          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/necesidades-acceso/{id}/exists:
@@ -1130,8 +1110,6 @@ paths:
       responses:
         '204':
           $ref: '#/components/responses/NoContent'
-        '404':
-          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/necesidades-herramientas/{id}/exists:

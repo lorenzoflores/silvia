@@ -81,9 +81,10 @@ public class JpaAccesoSistemaRepositoryAdapter extends JpaCrudAdapter<AccesoSist
     }
 
     private AccesoSistema toDomain(AccesoSistemaEntity entity) {
-        Persona persona = personaRepository.findById(entity.getPersonaId())
-                .map(this::toDomainShallow)
-                .orElse(null);
+        Persona persona = entity.getPersonaId() == null ? null
+                : personaRepository.findById(entity.getPersonaId())
+                        .map(this::toDomainShallow)
+                        .orElse(null);
         return DomainMapper.toDomain(entity, persona);
     }
 
